@@ -35,7 +35,9 @@ def feature_engineering_panel():
     if df is None:
         return
 
-    st.markdown(
+    
+
+        st.markdown(
         """
         <div class="section-card">
             <div style="font-size:0.72rem;font-weight:700;color:#667085;text-transform:uppercase;

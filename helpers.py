@@ -198,11 +198,17 @@ def correlation_coefficient_selection():
         df = st.session_state['df']
         Y = st.session_state['Y']
 
+        if not pd.api.types.is_numeric_dtype(Y):
+            st.warning("Correlation Coefficient requires a numeric target column.")
+            return
+
+        numeric_df = df.select_dtypes(include='number')
+
         threshold = st.slider("Select Correlation Coefficient Threshold", 0.0, 1.0, 0.5)
         
         if st.button("Apply Correlation Coefficient"):
 
-            corr_matrix = df.corrwith(Y)
+            corr_matrix = numeric_df.corrwith(Y)
             
             selected_features = corr_matrix[abs(corr_matrix) >= threshold].index.tolist()
             
@@ -249,17 +255,27 @@ def chi_square_selection():
     if 'X' in st.session_state and 'Y' in st.session_state:
         X = st.session_state['X']
         Y = st.session_state['Y']
+
+        numeric_X = X.select_dtypes(include='number').copy()
+        if numeric_X.shape[1] == 0:
+            st.warning("Chi-Square requires at least one numeric feature.")
+            return
+
+        numeric_X = numeric_X.fillna(numeric_X.median())
+        if (numeric_X < 0).any().any():
+            st.warning("Chi-Square requires non-negative numeric feature values.")
+            return
         
         # Slider for number of top features to select
-        k = st.slider("Select the number of top features to keep", 1, X.shape[1], X.shape[1])
+        k = st.slider("Select the number of top features to keep", 1, numeric_X.shape[1], numeric_X.shape[1])
 
         # Apply SelectKBest with chi2
         selector = SelectKBest(score_func=chi2, k=k)
-        X_new = selector.fit_transform(X, Y)
+        X_new = selector.fit_transform(numeric_X, Y)
 
         # Get selected feature indices
         selected_indices = selector.get_support(indices=True)
-        selected_features = X.columns[selected_indices].tolist()
+        selected_features = numeric_X.columns[selected_indices].tolist()
 
         # Display selected features
         st.write(f"### Selected Features : ")
@@ -276,14 +292,21 @@ def mutual_information_selection():
     if 'X' in st.session_state and 'Y' in st.session_state:
         X = st.session_state['X']
         Y = st.session_state['Y']
+
+        numeric_X = X.select_dtypes(include='number').copy()
+        if numeric_X.shape[1] == 0:
+            st.warning("Mutual Information requires at least one numeric feature.")
+            return
+
+        numeric_X = numeric_X.fillna(numeric_X.median())
         
-        k = st.slider("Select the number of top features to keep", 1, X.shape[1], X.shape[1])
+        k = st.slider("Select the number of top features to keep", 1, numeric_X.shape[1], numeric_X.shape[1])
         selector = SelectKBest(score_func=mutual_info_classif, k=k)
-        X_new = selector.fit_transform(X, Y)
+        X_new = selector.fit_transform(numeric_X, Y)
 
         # Get selected feature indices
         selected_indices = selector.get_support(indices=True)
-        selected_features = X.columns[selected_indices].tolist()
+        selected_features = numeric_X.columns[selected_indices].tolist()
 
         # Display selected features
         st.write(f"### Selected Features:")
@@ -299,17 +322,28 @@ def mutual_information_selection():
 def variance_threshold_selection():
     if 'X' in st.session_state:
         X = st.session_state['X']
-        
+
+        numeric_X = X.select_dtypes(include='number').copy()
+        if numeric_X.shape[1] == 0:
+            st.warning("Variance Threshold requires at least one numeric feature.")
+            return
+
+        numeric_X = numeric_X.fillna(numeric_X.median())
+
         # Slider for setting the variance threshold
         threshold = st.slider("Select the variance threshold", 0.0, 1.0, 0.0)
-        
-        # Apply VarianceThreshold
-        selector = VarianceThreshold(threshold=threshold)
-        X_new = selector.fit_transform(X)
 
-        # Get selected feature indices
-        selected_indices = selector.get_support(indices=True)
-        selected_features = X.columns[selected_indices].tolist()
+        try:
+            # Apply VarianceThreshold
+            selector = VarianceThreshold(threshold=threshold)
+            X_new = selector.fit_transform(numeric_X)
+
+            # Get selected feature indices
+            selected_indices = selector.get_support(indices=True)
+            selected_features = numeric_X.columns[selected_indices].tolist()
+        except ValueError as error:
+            st.warning(f"No features met the selected variance threshold: {error}")
+            return
 
         # Display selected features
         st.write(f"### Selected Features:")
