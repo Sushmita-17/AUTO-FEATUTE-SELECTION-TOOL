@@ -1,3 +1,4 @@
+import pandas as pd
 import streamlit as st
 from sklearn.impute import SimpleImputer
 from fancyimpute import IterativeImputer
@@ -196,4 +197,27 @@ def correlation_coefficient_selection():
             else:
                 st.warning("No features selected based on the given threshold.")
 
-        
+def save_selected_features():
+    if 'selected_features' in st.session_state and 'Y' in st.session_state:
+        df = st.session_state['df']
+        selected_features = st.session_state['selected_features']
+        Y = st.session_state['Y']
+
+        # Create a new DataFrame with selected features and target column
+        new_df = pd.concat([df[selected_features], Y], axis=1)
+
+        # Show the new DataFrame to the user
+        st.write("### New DataFrame with Selected Features and Target Column")
+        st.write(new_df)
+
+        # Convert DataFrame to CSV format
+        csv = new_df.to_csv(index=False)
+        buffer = StringIO(csv)
+
+        # Provide download option
+        st.download_button(
+            label="Download CSV",
+            data=buffer.getvalue(),
+            file_name='selected_features_and_target.csv',
+            mime='text/csv'
+        )
