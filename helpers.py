@@ -108,3 +108,20 @@ def analyse_csv_file(uploaded_file):
                         st.success(f"Iterative Imputation applied successfully.")
                         st.write("# Dataframe after Iterative Imputation")
                         st.write(df_imputed)
+
+
+            show_details = st.checkbox("Show details ")
+
+            if show_details:
+                st.write("### Basic Information")
+                st.write(f"**Number of columns:** {df.shape[1]}")
+                st.write(f"**Column names:** {list(df.columns)}")
+
+                st.write("### Column Data Types")
+                st.write(df.dtypes)
+
+                st.write("### Missinh Values")
+                st.write(missing_values[missing_values > 0])
+
+                st.write("### Duplicate Values")
+                st.write(f"**Number of duplicate rows:**{duplicate_count}")
