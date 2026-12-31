@@ -7,7 +7,7 @@ from feature_engineering import feature_engineering_panel
 def apply_app_theme():
     st.set_page_config(
         page_title="Auto Feature Lab",
-        page_icon=":sparkles:",
+        page_icon="🧪",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -15,125 +15,118 @@ def apply_app_theme():
     st.markdown(
         """
         <style>
-        :root {
-            --primary: #7c3aed;
-            --primary-soft: #ede9fe;
-            --navy: #172033;
-            --slate: #64748b;
-            --surface: rgba(255, 255, 255, 0.92);
-        }
-
+        :root { --ink:#172033; --muted:#667085; --line:#e4e7ec; --brand:#2357d8; }
+        html, body, [class*="css"] { font-family: "Segoe UI", Arial, sans-serif; }
         .stApp {
-            background:
-                radial-gradient(circle at top right, rgba(124, 58, 237, 0.12), transparent 28rem),
-                linear-gradient(145deg, #f8fafc 0%, #eef2ff 100%);
-            color: var(--navy);
+            background:#fafafa;
+            color:var(--ink);
         }
-
+        .block-container {
+            max-width:1450px;
+            padding:0.75rem 2rem 3rem 2rem;
+        }
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #17142f 0%, #24204a 100%);
-            border-right: 1px solid rgba(255,255,255,0.08);
+            background:#ffffff;
+            border-right:1px solid #e5e7eb;
         }
+        [data-testid="stSidebar"] * { color:#344054; }
+        [data-testid="stSidebar"] hr { border-color:#eaecf0; }
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color:#98a2b3; }
 
-        [data-testid="stSidebar"] * {
-            color: #f8fafc;
+        .topbar {
+            height:44px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin:-0.25rem -2rem 0.75rem -2rem;
+            padding:0 2rem;
+            background:#ffffff;
+            border-bottom:1px solid #e4e7ec;
         }
-
-        [data-testid="stSidebar"] [data-baseweb="radio"] div {
-            background: transparent;
+        .topbar-title { font-size:0.98rem; font-weight:700; color:#1d2939; }
+        .topbar-context { font-size:0.78rem; color:#667085; }
+        .workspace-heading {
+            display:flex;
+            align-items:flex-end;
+            justify-content:space-between;
+            margin:0.15rem 0 0.65rem;
         }
-
-        .hero {
-            padding: 1.8rem 2rem;
-            margin-bottom: 1.35rem;
-            border: 1px solid rgba(124,58,237,0.12);
-            border-radius: 22px;
-            background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(245,243,255,0.92));
-            box-shadow: 0 18px 45px rgba(76, 29, 149, 0.09);
+        .workspace-heading h1 {
+            margin:0;
+            font-size:1.28rem;
+            line-height:1.2;
+            letter-spacing:-0.02em;
+            color:#1d2939;
         }
-
-        .hero h1 {
-            margin: 0;
-            color: #1e1b4b;
-            font-size: 2.15rem;
-            line-height: 1.15;
-            letter-spacing: -0.035em;
-        }
-
-        .hero p {
-            margin: 0.55rem 0 0;
-            color: #64748b;
-            font-size: 1rem;
-        }
+        .workspace-heading p { margin:0.28rem 0 0; color:#667085; font-size:0.82rem; }
 
         [data-testid="stFileUploader"] {
-            border: 1px dashed rgba(124,58,237,0.45);
-            border-radius: 16px;
-            background: rgba(255,255,255,0.72);
-            padding: 0.65rem;
+            border:1px solid #dfe3ea;
+            border-radius:8px;
+            background:#ffffff;
+            padding:0.25rem;
         }
-
-        [data-testid="stFileUploaderDropzone"] {
-            border: 0;
-        }
-
+        [data-testid="stFileUploader"] section { background:transparent; }
+        [data-testid="stFileUploaderDropzone"] { border:0; }
         [data-testid="stDataFrame"], [data-testid="stTable"] {
-            border: 1px solid #e8eaf2;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 8px 25px rgba(30,41,59,0.05);
+            border:1px solid #e2e5ea;
+            border-radius:8px;
+            overflow:hidden;
         }
-
         div[data-baseweb="tab-list"] {
-            gap: 0.35rem;
-            background: rgba(255,255,255,0.72);
-            padding: 0.35rem;
-            border-radius: 14px;
-            border: 1px solid #ececf4;
+            gap:0;
+            background:#ffffff;
+            border:1px solid #e1e4ea;
+            border-radius:8px;
+            padding:0.12rem;
         }
-
         button[data-baseweb="tab"] {
-            border-radius: 10px;
-            padding: 0.65rem 0.9rem;
+            border-radius:6px;
+            padding:0.44rem 0.68rem;
+            font-size:0.80rem;
         }
-
         button[kind="primary"], .stButton > button {
-            border: 0;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #7c3aed, #4f46e5);
-            color: white;
-            font-weight: 700;
-            padding: 0.55rem 1.1rem;
-            box-shadow: 0 8px 18px rgba(79,70,229,0.18);
+            border:1px solid #1f4fad;
+            border-radius:6px;
+            background:#2357d8;
+            color:#fff;
+            font-weight:600;
+            padding:0.48rem 0.95rem;
         }
-
+        .stButton > button:hover { background:#1d4cbf; border-color:#1d4cbf; color:#fff; }
         .stDownloadButton > button {
-            border: 1px solid #ddd6fe;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #5b21b6;
-            font-weight: 700;
+            border:1px solid #d6dae2;
+            border-radius:6px;
+            background:#fff;
+            color:#344054;
+            font-weight:600;
         }
-
-        [data-testid="stAlert"] {
-            border-radius: 12px;
-            border: 1px solid rgba(124,58,237,0.10);
-        }
-
+        [data-testid="stAlert"] { border-radius:7px; }
         [data-testid="stMetric"] {
-            background: var(--surface);
-            border: 1px solid #ececf4;
-            border-radius: 16px;
-            padding: 1rem;
-            box-shadow: 0 8px 24px rgba(30,41,59,0.05);
+            background:#fff;
+            border:1px solid #e2e5ea;
+            border-radius:8px;
+            padding:0.55rem 0.75rem;
         }
-
-        h2, h3 {
-            color: #312e81;
+        [data-testid="stMetricLabel"] {
+            color:#667085;
+            font-size:0.72rem;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:0.04em;
         }
-
-        hr {
-            border-color: #e5e7eb;
+        [data-testid="stMetricValue"] {
+            color:#1d2939;
+            font-size:1.32rem;
+        }
+        h2, h3 { color:#344054; }
+        hr { border-color:#e4e7ec; }
+        .section-card {
+            background:#fff;
+            border:1px solid #e2e5ea;
+            border-radius:8px;
+            padding:0.65rem 0.8rem;
+            margin:0.10rem 0 0.65rem;
         }
         </style>
         """,
@@ -144,12 +137,54 @@ def apply_app_theme():
 def main():
     apply_app_theme()
 
+    with st.sidebar:
+        st.markdown(
+            """
+            <div style="padding:0.25rem 0 1rem;">
+                <div style="font-size:1rem;font-weight:700;letter-spacing:-0.01em;">Feature Lab</div>
+                <div style="color:#98a2b3;font-size:0.72rem;margin-top:0.18rem;">Data preparation</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        st.markdown("#### Workflow")
+        st.markdown(
+            """
+            <div style="font-size:0.78rem;line-height:2.1;color:#d0d5dd;">
+                <div>01 &nbsp; Upload dataset</div>
+                <div>02 &nbsp; Inspect and clean</div>
+                <div>03 &nbsp; Engineer features</div>
+                <div>04 &nbsp; Select and export</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.divider()
+
+        if "df" in st.session_state:
+            df_status = st.session_state["df"]
+            st.caption("CURRENT DATASET")
+            st.markdown(
+                f"**{st.session_state.get('uploaded_file_name', 'Loaded CSV')}**  \n"
+                f"{df_status.shape[0]:,} rows · {df_status.shape[1]:,} columns"
+            )
+        else:
+            st.caption("CURRENT DATASET")
+            st.markdown("Waiting for upload")
+
     st.markdown(
         """
-        <section class="hero">
-            <h1>Auto Feature Lab</h1>
-            <p>Engineering, extraction, construction, transformation, and selection in one intelligent workspace.</p>
-        </section>
+        <header class="topbar">
+            <div class="topbar-title">Feature Engineering</div>
+            <div class="topbar-context">Workspace / Dataset</div>
+        </header>
+        <div class="workspace-heading">
+            <div>
+                <h1>Dataset workspace</h1>
+                <p>Prepare, evaluate, and export machine-learning features.</p>
+            </div>
+        </div>
         """,
         unsafe_allow_html=True,
     )

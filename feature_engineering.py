@@ -35,7 +35,21 @@ def feature_engineering_panel():
     if df is None:
         return
 
-    st.subheader("All-in-One Feature Engineering")
+    st.markdown(
+        """
+        <div class="section-card">
+            <div style="font-size:0.72rem;font-weight:700;color:#667085;text-transform:uppercase;
+                        letter-spacing:0.08em;margin-bottom:0.18rem;">Feature workspace</div>
+            <div style="font-size:1.08rem;font-weight:700;color:#344054;">
+                Engineer, extract, transform, and select
+            </div>
+            <div style="font-size:0.86rem;color:#747b8e;margin-top:0.22rem;">
+                Choose a stage below to modify or expand the active dataset.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     tab_clean, tab_construct, tab_extract, tab_transform, tab_select = st.tabs(
         [
@@ -541,7 +555,7 @@ def feature_engineering_panel():
     st.divider()
     st.write("### Engineered Dataset")
     current_df = _get_working_df()
-    st.dataframe(current_df, use_container_width=True)
+    st.dataframe(current_df, width="stretch")
     st.download_button(
         "Download Engineered CSV",
         current_df.to_csv(index=False).encode("utf-8"),
