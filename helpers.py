@@ -1,5 +1,8 @@
 import pandas as pd
 import streamlit as st
+from sklearn.impute import SimpleImputer
+from sklearn.experimental import enable_iterative_imputer
+from sklearn.impute import IterativeImputer
 
 
 def analyse_csv_file(uploaded_file):
@@ -45,7 +48,7 @@ def analyse_csv_file(uploaded_file):
 
                 # options for handling missing values
                 for column  in missing_values[missing_values > 0].index:
-                    st.write(f"### Colum: {column}")
+                    st.write(f"### Column: {column}")
 
 
 
@@ -56,4 +59,52 @@ def analyse_csv_file(uploaded_file):
                         st.session_state['df'] = df
                         st.success(f"Rows with missing values in  '{column}' have been removed Successfully.")
                         st.write("# Dataframe after removing rows with missing values")
-                        st.write(df)
+
+
+
+                    # Fill with mean 
+                    if st.button(f"Fill missing values in {column} with mean"):
+                        imputer = SimpleImputer(strategy='mean')
+                        df[column] = imputer.fit_transform(df[[column]])
+                        st.session_state['df'] = df
+                        st.success(f"Missing values in '{column}' have been filled with mean successfully.")
+
+                    # Fill with median
+                    if st.button(f"Fill missing values in {column} with median"):
+                        imputer = SimpleImputer(strategy='median')
+                        df[column] = imputer.fit_transform(df[[column]])
+                        st.session_state['df'] = df
+                        st.success(f"Missing values in '{column}' have been filled with median successfully.")
+
+                    # Fill with mode
+                    if st.button(f"Fill missing values in {column} with mode"):
+
+                        mode_value = df[column].mode()[0]
+                        df[column].fillna(mode_value, inplace=True)
+
+                        st.session_state['df'] = df
+                        st.success(f"Missing values in '{column}' have been filled with mode successfully.")
+
+
+                    # Fill with custom value
+                    custom_value = st.text_input(f"Enter a custom value to fill missing values in {column}:")
+                    if st.button(f"Fill missing values in {column} with custom value"):
+                        if custom_value:
+                            df[column].fillna(custom_value, inplace=True)
+                            st.session_state['df'] = df
+                            st.success(f"Missing values in '{column}' have been filled with custom value '{custom_value}' successfully.")
+                        else:
+                            st.warning("Please provide a custom value.")
+
+
+                    # Iterative Imputation
+                    if st.button(f"Apply Iterative Imputation for '{column}'"):
+
+                        # Ensure IterativeImputer is applied to all columns with  missing values
+                        imputer = IterativeImputer()
+
+                        df_imputed = pd.DataFrame(imputer.fit_transform(df), columns=df.columns)
+                        st.session_state['df'] = df_imputed
+                        st.success(f"Iterative Imputation applied successfully.")
+                        st.write("# Dataframe after Iterative Imputation")
+                        st.write(df_imputed)
