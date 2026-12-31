@@ -3,6 +3,11 @@ import streamlit as st
 from sklearn.impute import SimpleImputer
 from fancyimpute import IterativeImputer
 from sklearn.preprocessing import LabelEncoder
+from io import StringIO
+from sklearn.feature_selection import SelectKBest, chi2, f_classif, mutual_info_classif
+from sklearn.feature_selection import VarianceThreshold
+
+
 
 
 def analyse_csv_file(uploaded_file):
@@ -177,7 +182,7 @@ def correlation_coefficient_selection():
     if 'df' in st.session_state and 'Y' in st.session_state:
         df = st.session_state['df']
         Y = st.session_state['Y']
-  
+
         threshold = st.slider("Select Correlation Coefficient Threshold", 0.0, 1.0, 0.5)
         
         if st.button("Apply Correlation Coefficient"):
@@ -196,7 +201,9 @@ def correlation_coefficient_selection():
                 st.success("Features selected based on correlation coefficient.")
             else:
                 st.warning("No features selected based on the given threshold.")
-
+        
+        save_selected_features()
+        
 def save_selected_features():
     if 'selected_features' in st.session_state and 'Y' in st.session_state:
         df = st.session_state['df']
@@ -221,3 +228,84 @@ def save_selected_features():
             file_name='selected_features_and_target.csv',
             mime='text/csv'
         )
+
+
+def chi_square_selection():
+    if 'X' in st.session_state and 'Y' in st.session_state:
+        X = st.session_state['X']
+        Y = st.session_state['Y']
+        
+        # Slider for number of top features to select
+        k = st.slider("Select the number of top features to keep", 1, X.shape[1], X.shape[1])
+
+        # Apply SelectKBest with chi2
+        selector = SelectKBest(score_func=chi2, k=k)
+        X_new = selector.fit_transform(X, Y)
+
+        # Get selected feature indices
+        selected_indices = selector.get_support(indices=True)
+        selected_features = X.columns[selected_indices].tolist()
+
+        # Display selected features
+        st.write(f"### Selected Features : ")
+        st.write(selected_features)
+
+        # Update session state
+        st.session_state['selected_features'] = selected_features
+
+        st.success("Features selected based on Chi-Square test.")
+        
+        # Provide download option
+        save_selected_features()
+def mutual_information_selection():
+    if 'X' in st.session_state and 'Y' in st.session_state:
+        X = st.session_state['X']
+        Y = st.session_state['Y']
+        
+        k = st.slider("Select the number of top features to keep", 1, X.shape[1], X.shape[1])
+        selector = SelectKBest(score_func=mutual_info_classif, k=k)
+        X_new = selector.fit_transform(X, Y)
+
+        # Get selected feature indices
+        selected_indices = selector.get_support(indices=True)
+        selected_features = X.columns[selected_indices].tolist()
+
+        # Display selected features
+        st.write(f"### Selected Features:")
+        st.write(selected_features)
+
+        # Update session state
+        st.session_state['selected_features'] = selected_features
+        st.success("Features selected based on Mutual Information.")
+        
+        # Provide download option
+        save_selected_features()
+
+def variance_threshold_selection():
+    if 'X' in st.session_state:
+        X = st.session_state['X']
+        
+        # Slider for setting the variance threshold
+        threshold = st.slider("Select the variance threshold", 0.0, 1.0, 0.0)
+        
+        # Apply VarianceThreshold
+        selector = VarianceThreshold(threshold=threshold)
+        X_new = selector.fit_transform(X)
+
+        # Get selected feature indices
+        selected_indices = selector.get_support(indices=True)
+        selected_features = X.columns[selected_indices].tolist()
+
+        # Display selected features
+        st.write(f"### Selected Features:")
+        st.write(selected_features)
+
+        # Update session state
+        st.session_state['selected_features'] = selected_features
+        st.success("Features selected based on Variance Threshold.")
+        
+        # Provide download option
+        save_selected_features()
+
+
+                
