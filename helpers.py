@@ -12,8 +12,23 @@ from sklearn.feature_selection import VarianceThreshold
 
 def analyse_csv_file(uploaded_file):
     if uploaded_file is not None:
-        df = pd.read_csv(uploaded_file)
-        df = st.session_state.get('df', df)
+        df = st.session_state.get('df')
+        if df is None:
+            try:
+                uploaded_file.seek(0)
+                df = pd.read_csv(uploaded_file)
+                st.session_state['df'] = df
+            except pd.errors.EmptyDataError:
+                st.error("The uploaded CSV is empty. Please upload a CSV containing column headers.")
+                return
+            except (pd.errors.ParserError, UnicodeDecodeError) as error:
+                st.error(f"The uploaded file could not be parsed as a CSV: {error}")
+                return
+
+        if df is None or df.empty:
+            st.warning("The uploaded CSV has no rows. Add at least one row before feature engineering.")
+            return
+
         st.write(df)
 
 
@@ -24,7 +39,7 @@ def analyse_csv_file(uploaded_file):
             if st.button("Remove Selected Columns"):
 
                 if selected_columns:
-                    df.drop(columns=selected_columns)
+                    df = df.drop(columns=selected_columns)
 
                     st.session_state['df'] = df
 
@@ -306,6 +321,51 @@ def variance_threshold_selection():
         
         # Provide download option
         save_selected_features()
+
+
+def anova_selection():
+    if 'X' in st.session_state and 'Y' in st.session_state:
+        X = st.session_state['X']
+        Y = st.session_state['Y']
+
+        numeric_columns = X.select_dtypes(include='number').columns.tolist()
+        if not numeric_columns:
+            st.warning("ANOVA requires at least one numeric feature.")
+            return
+
+        X_numeric = X[numeric_columns].copy()
+        X_numeric = X_numeric.fillna(X_numeric.median())
+        k = st.slider(
+            "Select the number of top features to keep",
+            1,
+            X_numeric.shape[1],
+            X_numeric.shape[1],
+            key="anova_k",
+        )
+
+        if st.button("Apply ANOVA", key="anova_apply"):
+            try:
+                selector = SelectKBest(score_func=f_classif, k=k)
+                selector.fit(X_numeric, Y)
+                selected_indices = selector.get_support(indices=True)
+                selected_features = X_numeric.columns[selected_indices].tolist()
+                st.session_state['selected_features'] = selected_features
+                st.write("### Selected Features:")
+                st.write(selected_features)
+                st.write("### ANOVA F-scores:")
+                st.write(
+                    pd.DataFrame(
+                        {
+                            "Feature": X_numeric.columns,
+                            "F-score": selector.scores_,
+                            "P-value": selector.pvalues_,
+                        }
+                    ).sort_values("F-score", ascending=False)
+                )
+                st.success("Features selected based on ANOVA F-test.")
+                save_selected_features()
+            except (TypeError, ValueError) as error:
+                st.error(f"ANOVA could not be applied: {error}")
 
 
                 
