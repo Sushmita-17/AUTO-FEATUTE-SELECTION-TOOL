@@ -1,8 +1,8 @@
 import pandas as pd
 import streamlit as st
 from sklearn.impute import SimpleImputer
-from sklearn.experimental import enable_iterative_imputer
-from sklearn.impute import IterativeImputer
+from fancyimpute import IterativeImputer
+from sklearn.preprocessing import LabelEncoder
 
 
 def analyse_csv_file(uploaded_file):
@@ -120,8 +120,21 @@ def analyse_csv_file(uploaded_file):
                 st.write("### Column Data Types")
                 st.write(df.dtypes)
 
-                st.write("### Missinh Values")
+                st.write("### Missing Values")
                 st.write(missing_values[missing_values > 0])
 
                 st.write("### Duplicate Values")
                 st.write(f"**Number of duplicate rows:**{duplicate_count}")
+
+
+
+def transform_object_columns(df):
+    label_encoders = {}
+
+    for column in df.select_dtypes(include=['object']).columns: #Gender, Embarked
+
+        le = LabelEncoder()
+        df[column] = le.fit_transform(df[column].astype(str))
+
+        label_encoders[column] = le
+    return df, label_encoders
