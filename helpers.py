@@ -170,3 +170,30 @@ def feature_selection_options():
         st.success(f"'{feature_selection_method}' selected for feature selection.")
     else:
         st.info("No feature selection method selected.")
+
+
+def correlation_coefficient_selection():
+    if 'df' in st.session_state and 'Y' in st.session_state:
+        df = st.session_state['df']
+        Y = st.session_state['Y']
+  
+        threshold = st.slider("Select Correlation Coefficient Threshold", 0.0, 1.0, 0.5)
+        
+        if st.button("Apply Correlation Coefficient"):
+
+            corr_matrix = df.corrwith(Y)
+            
+            selected_features = corr_matrix[abs(corr_matrix) >= threshold].index.tolist()
+            
+            selected_features = [feature for feature in selected_features if feature != Y.name]
+            
+            st.write(f"### Selected Features (Correlation Coefficient >= {threshold})")
+            st.write(selected_features)
+            
+            if selected_features:
+                st.session_state['selected_features'] = selected_features
+                st.success("Features selected based on correlation coefficient.")
+            else:
+                st.warning("No features selected based on the given threshold.")
+
+        
