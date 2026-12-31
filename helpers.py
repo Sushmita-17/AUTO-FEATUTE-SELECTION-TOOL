@@ -1,4 +1,3 @@
-import pandas as pd
 import streamlit as st
 from sklearn.impute import SimpleImputer
 from fancyimpute import IterativeImputer
@@ -138,3 +137,36 @@ def transform_object_columns(df):
 
         label_encoders[column] = le
     return df, label_encoders
+
+
+def select_target_column(df):
+    if df is not None:
+        target_column = st.selectbox("Select Target Column", [""] + list(df.columns), index=0)
+        if target_column != "":
+
+            X = df.drop(columns=[target_column])
+            Y = df[target_column]
+
+            st.session_state['X'] = X
+            st.session_state['Y'] = Y
+
+            st.success(f"Target column '{target_column}' selected successfully.")
+            st.write("### Input Features (X)")
+            st.write(X)
+            st.write("### Target Feature (Y)")
+            st.write(Y)
+
+
+def feature_selection_options():
+    feature_selection_method = st.selectbox(
+        "Select Feature Selection Method",
+        ["None", "Correlation Coefficient", "Chi-Square Test", "ANOVA", "Mutual Information", "Variance Threshold"],
+        index=0
+    )
+
+    st.session_state['feature_selection_method'] = feature_selection_method
+
+    if feature_selection_method != "None":
+        st.success(f"'{feature_selection_method}' selected for feature selection.")
+    else:
+        st.info("No feature selection method selected.")
